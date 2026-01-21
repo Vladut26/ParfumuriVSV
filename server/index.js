@@ -1,7 +1,10 @@
-require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
+const dotenv = require('dotenv');
+const db = require('./db')
+
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -15,6 +18,18 @@ app.get('/', (req, res) => {
   res.send({ message: 'Perfume API is running 🌸' });
 });
 
+app.get('/api/test-db', async (req, res) => {
+  try {
+    const snapshot = await db.collection('products').get();
+    
+    res.json({
+      message: 'Conexiune Firestore reușită!',
+      totalProducts: snapshot.size 
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
 app.get('/api/status', (req, res) => {
   res.json({
