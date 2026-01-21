@@ -24,7 +24,8 @@ app.get('/api/test-db', async (req, res) => {
     
     res.json({
       message: 'Conexiune Firestore reușită!',
-      totalProducts: snapshot.size 
+      totalProducts: snapshot.size,
+      allproducts: snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
