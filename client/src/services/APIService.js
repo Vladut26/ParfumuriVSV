@@ -10,5 +10,8 @@ const apiClient = axios.create({
 export default {
   getStatus() {
     return apiClient.get('/api/status');
+  },
+  getProducts() {
+    return apiClient.get('/api/products');
   }
 };

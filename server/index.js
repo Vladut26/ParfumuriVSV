@@ -18,19 +18,33 @@ app.get('/', (req, res) => {
   res.send({ message: 'Perfume API is running 🌸' });
 });
 
-app.get('/api/test-db', async (req, res) => {
+// app.get('/api/test-db', async (req, res) => {
+//   try {
+//     const snapshot = await db.collection('products').get();
+    
+//     res.json({
+//       message: 'Conexiune Firestore reușită!',
+//       totalProducts: snapshot.size,
+//       allproducts: snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+//     });
+//   } catch (error) {
+//     res.status(500).json({ error: error.message });
+//   }
+// });
+
+app.get('/api/products', async (req, res) => {
   try {
     const snapshot = await db.collection('products').get();
-    
-    res.json({
-      message: 'Conexiune Firestore reușită!',
-      totalProducts: snapshot.size,
-      allproducts: snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
-    });
+    const products = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+    res.json(products);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
+
 
 app.get('/api/status', (req, res) => {
   res.json({
