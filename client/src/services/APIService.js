@@ -13,5 +13,8 @@ export default {
   },
   getProducts() {
     return apiClient.get('/api/products');
+  },
+  getProductById(id) {
+    return apiClient.get(`/api/products/${id}`);
   }
 };
