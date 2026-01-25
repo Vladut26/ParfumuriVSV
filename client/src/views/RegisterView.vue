@@ -1,5 +1,7 @@
 <script setup>
 import { ref } from 'vue';
+import MainHeader from '@/components/MainHeader.vue';
+import MainFooter from '@/components/MainFooter.vue';
 // import { useRouter } from 'vue-router';
 
 const name = ref('');
@@ -14,6 +16,7 @@ const error = ref('');
 </script>
 
 <template>
+  <MainHeader />
   <div class="min-h-screen flex items-center justify-center bg-base-200 py-12 px-4 sm:px-6 lg:px-8">
     <div class="card w-full max-w-md bg-base-100 shadow-xl">
       <div class="card-body">
@@ -98,4 +101,5 @@ const error = ref('');
       </div>
     </div>
   </div>
+  <MainFooter />
 </template>
