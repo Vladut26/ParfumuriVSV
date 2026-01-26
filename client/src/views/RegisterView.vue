@@ -33,7 +33,6 @@ const handleRegister = async () => {
   try {
         const payload = { name: name.value, email: email.value, password: password.value };
         await authStore.register(payload);
-        alert("Cont creat! Te-am autentificat automat.");
         router.push('/'); 
 
     } catch (err) {

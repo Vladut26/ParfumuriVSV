@@ -1,4 +1,7 @@
 <script setup>
+import { useAuthStore } from '@/stores/auth';
+
+const userAuthStore = useAuthStore();
 defineProps({
   product: {
     type: Object,
@@ -60,9 +63,15 @@ defineProps({
         </button>
       </div>
 
+
       <div class="text-xs text-gray-400 mt-2">
         Livrare din: {{ product.stock?.warehouse }}
       </div>
+    <div v-if="userAuthStore.isAdmin" class="flex gap-2 mt-4">
+      <button class="btn btn-warning btn-sm">Editează</button>
+      <button class="btn btn-error btn-sm">Șterge</button>
+    </div>
+      
     </div>
   </div>
 </template>

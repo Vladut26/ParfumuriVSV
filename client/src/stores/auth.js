@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import APIService from '../services/APIService';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -43,6 +43,9 @@ export const useAuthStore = defineStore('auth', () => {
             throw error;
         }
     };
+    const isAdmin=computed(()=>{
+        return user.value && user.value.role==='admin';
+    });
 
     const logout = () => {
         token.value = null;
@@ -58,6 +61,7 @@ export const useAuthStore = defineStore('auth', () => {
         isAuthenticated,
         login,
         logout,
-        register
+        register,
+        isAdmin
     };
 });
