@@ -1,17 +1,35 @@
 <script setup>
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '../stores/auth'; 
 import MainHeader from '@/components/MainHeader.vue';
 import MainFooter from '@/components/MainFooter.vue';
-// import { useRouter } from 'vue-router';
 
 const email = ref('');
 const password = ref('');
 const loading = ref(false);
 const error = ref('');
 
-// const router = useRouter();
+const router = useRouter();
+const authStore = useAuthStore(); 
 
+const handleLogin = async () => {
+  error.value = '';
+  loading.value = true;
 
+  try {
+    await authStore.login(email.value, password.value);
+    
+    console.log("Login success!");
+    router.push('/account'); 
+
+  } catch (err) {
+    console.error(err);
+    error.value = err.response?.data?.error || "Email sau parolă incorectă.";
+  } finally {
+    loading.value = false;
+  }
+};
 </script>
 
 <template>
@@ -28,29 +46,13 @@ const error = ref('');
         <form @submit.prevent="handleLogin" class="space-y-4">
           
           <div class="form-control w-full">
-            <label class="label">
-              <span class="label-text font-semibold">Email</span>
-            </label>
-            <input 
-              v-model="email" 
-              type="email" 
-              placeholder="nume@exemplu.com" 
-              class="input input-bordered w-full focus:input-primary" 
-              required 
-            />
+            <label class="label"><span class="label-text font-semibold">Email</span></label>
+            <input v-model="email" type="email" placeholder="nume@exemplu.com" class="input input-bordered w-full focus:input-primary" required />
           </div>
 
           <div class="form-control w-full">
-            <label class="label">
-              <span class="label-text font-semibold">Parolă</span>
-            </label>
-            <input 
-              v-model="password" 
-              type="password" 
-              placeholder="********" 
-              class="input input-bordered w-full focus:input-primary" 
-              required 
-            />
+            <label class="label"><span class="label-text font-semibold">Parolă</span></label>
+            <input v-model="password" type="password" placeholder="********" class="input input-bordered w-full focus:input-primary" required />
             <label class="label">
               <a href="#" class="label-text-alt link link-hover text-gray-500">Ai uitat parola?</a>
             </label>

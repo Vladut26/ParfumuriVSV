@@ -1,9 +1,11 @@
 <script setup>
 import { ref } from 'vue';
-import MainHeader from '@/components/MainHeader.vue';
-import MainFooter from '@/components/MainFooter.vue';
-// import { useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
+import MainHeader from '@/components/MainHeader.vue'; 
+import MainFooter from '@/components/MainFooter.vue'; 
+import { useAuthStore } from '../stores/auth';
 
+const authStore = useAuthStore();
 const name = ref('');
 const email = ref('');
 const password = ref('');
@@ -11,8 +13,36 @@ const confirmPassword = ref('');
 const loading = ref(false); 
 const error = ref('');
 
-// const router = useRouter();
+const router = useRouter();
 
+const handleRegister = async () => {
+  error.value = '';
+
+  if (password.value !== confirmPassword.value) {
+    error.value = "Parolele nu coincid!";
+    return;
+  }
+
+  if (password.value.length < 6) {
+    error.value = "Parola trebuie să aibă minim 6 caractere.";
+    return;
+  }
+
+  loading.value = true;
+
+  try {
+        const payload = { name: name.value, email: email.value, password: password.value };
+        await authStore.register(payload);
+        alert("Cont creat! Te-am autentificat automat.");
+        router.push('/'); 
+
+    } catch (err) {
+    console.error(err);
+    error.value = err.response?.data?.error || "A apărut o eroare la conectarea cu serverul.";
+  } finally {
+    loading.value = false;
+  }
+};
 </script>
 
 <template>
@@ -37,6 +67,7 @@ const error = ref('');
               type="text" 
               placeholder="Ion Popescu" 
               class="input input-bordered w-full focus:input-primary" 
+              required
             />
           </div>
 
@@ -79,7 +110,7 @@ const error = ref('');
             />
           </div>
 
-          <div v-if="error" class="alert alert-error text-sm py-2 mt-2">
+          <div v-if="error" class="alert alert-error text-sm py-2 mt-2 flex">
             <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <span>{{ error }}</span>
           </div>

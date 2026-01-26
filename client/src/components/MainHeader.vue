@@ -1,3 +1,16 @@
+<script setup>
+import { useAuthStore } from '../stores/auth';
+import { useRouter } from 'vue-router';
+
+const authStore = useAuthStore();
+const router = useRouter();
+
+const handleLogout = () => {
+  authStore.logout();
+  router.push('/login');
+};
+</script>
+
 <template>
   <div class="navbar bg-base-100 shadow-md sticky top-0 z-50 px-4 md:px-8">
     
@@ -9,17 +22,40 @@
 
     <div class="flex-none gap-2">
       
-      <router-link to="/login" class="btn btn-ghost btn-sm">
-        Login
-      </router-link>
+      <div v-if="!authStore.user" class="flex gap-2">
+        <router-link to="/login" class="btn btn-ghost btn-sm">
+          Login
+        </router-link>
 
-      <router-link to="/register" class="btn btn-ghost btn-sm">
-        Register
-      </router-link>
+        <router-link to="/register" class="btn btn-primary btn-sm text-white">
+          Register
+        </router-link>
+      </div>
 
-      <router-link to="/account" class="btn btn-primary btn-sm text-white ml-2">
-        Contul Meu
-      </router-link>
+      <div v-else class="flex items-center gap-2">
+        
+        <span class="hidden md:inline text-sm mr-2 font-semibold">
+          Salut, {{ authStore.user.name }}
+        </span>
+
+        <div class="dropdown dropdown-end">
+          <label tabindex="0" class="btn btn-ghost btn-circle avatar border border-gray-200">
+            <div class="w-10 rounded-full bg-neutral text-neutral-content grid place-items-center">
+              <span class="text-xl uppercase">{{ authStore.user.name ? authStore.user.name[0] : 'U' }}</span>
+            </div>
+          </label>
+          <ul tabindex="0" class="mt-3 z-[1] p-2 shadow menu menu-sm dropdown-content bg-base-100 rounded-box w-52">
+            <li>
+              <router-link to="/account" class="justify-between">
+                Contul Meu
+                <span class="badge badge-sm badge-ghost">Nou</span>
+              </router-link>
+            </li>
+            <div class="divider my-0"></div>
+            <li><a @click="handleLogout" class="text-error font-bold">Delogare</a></li>
+          </ul>
+        </div>
+      </div>
 
       <div class="dropdown dropdown-end ml-2">
         <label tabindex="0" class="btn btn-ghost btn-circle">
