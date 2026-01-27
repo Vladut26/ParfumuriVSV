@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue'; 
 import { useAuthStore } from '../stores/auth';
 import { useProductStore } from '../stores/products';
 import MainHeader from '../components/MainHeader.vue';
@@ -14,6 +14,25 @@ const productStore = useProductStore();
 const toastStore = useToastStore();
 const isModalOpen = ref(false);
 const selectedProduct = ref(null);
+
+const itemsPerPage = 12; 
+const visibleCount = ref(itemsPerPage);
+
+watch(() => productStore.searchQuery, () => {
+  visibleCount.value = itemsPerPage;
+});
+
+const displayedProducts = computed(() => {
+  return productStore.filteredProducts.slice(0, visibleCount.value);
+});
+
+const hasMoreProducts = computed(() => {
+  return visibleCount.value < productStore.filteredProducts.length;
+});
+
+const loadMore = () => {
+  visibleCount.value += itemsPerPage;
+};
 
 const openCreateModal = () => {
   selectedProduct.value = null;
@@ -48,7 +67,7 @@ const handleDeleteProduct = async (id) => {
     await productStore.deleteProduct(id);
     toastStore.addToast("Produs șters.", "warning");
   } catch (err) {
-    toastStore.addToast("Nu s-a putut șterge." + err);
+    toastStore.addToast("Nu s-a putut șterge."+ err.message, "error");
   }
 };
 
@@ -85,12 +104,19 @@ onMounted(() => {
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           <ProductCard 
-            v-for="product in productStore.filteredProducts" 
+            v-for="product in displayedProducts" 
             :key="product.id" 
             :product="product"
             @edit="openEditModal" 
             @delete="handleDeleteProduct"
           />
+        </div>
+
+        <div v-if="hasMoreProducts" class="flex justify-center mt-12">
+          <button @click="loadMore" class="btn btn-outline btn-primary px-8 btn-lg">
+            Încarcă următoarele produse
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          </button>
         </div>
 
         <div 
