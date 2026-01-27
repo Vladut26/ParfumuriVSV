@@ -1,24 +1,62 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import APIService from '../services/APIService'; 
+import { useAuthStore } from '../stores/auth';
+import { useProductStore } from '../stores/products';
 import MainHeader from '../components/MainHeader.vue';
 import MainFooter from '../components/MainFooter.vue';
 import ProductCard from '../components/ProductCard.vue';
+import AdminSubHeader from '../components/AdminSubHeader.vue';
+import ProductModal from '../components/ProductModal.vue';
+import { useToastStore } from '@/stores/toast';
 
-const products = ref([]);
-const loading = ref(true);
-const error = ref(null);
+const authStore = useAuthStore();
+const productStore = useProductStore(); 
+const toastStore = useToastStore();
+const isModalOpen = ref(false);
+const selectedProduct = ref(null);
 
-onMounted(async () => {
+const openCreateModal = () => {
+  selectedProduct.value = null;
+  isModalOpen.value = true;
+};
+
+const openEditModal = (product) => {
+  selectedProduct.value = product;
+  isModalOpen.value = true;
+};
+
+const handleSaveProduct = async (productData) => {
   try {
-    const response = await APIService.getProducts();
-    products.value = response.data;
+    if (selectedProduct.value) {
+      await productStore.updateProduct(selectedProduct.value.id, productData);
+      
+      toastStore.addToast("Produsul a fost actualizat!", "success");
+      
+    } else {
+      await productStore.createProduct(productData);
+      
+      toastStore.addToast("Produs creat cu succes!", "success");
+    }
+    isModalOpen.value = false;
   } catch (err) {
     console.error(err);
-    error.value = "Nu s-au putut încărca produsele.";
-  } finally {
-    loading.value = false;
+    toastStore.addToast("Eroare la salvare.", "error");
   }
+};
+
+const handleDeleteProduct = async (id) => {
+  if (!confirm("Sigur vrei să ștergi acest produs?")) return;
+  
+  try {
+    await productStore.deleteProduct(id);
+    toastStore.addToast("Produs șters.", "warning");
+  } catch (err) {
+    toastStore.addToast("Nu s-a putut șterge.", err);
+  }
+};
+
+onMounted(() => {
+  productStore.fetchProducts();
 });
 </script>
 
@@ -26,30 +64,45 @@ onMounted(async () => {
   <div class="flex flex-col min-h-screen bg-base-200">
     <MainHeader />
 
+    <AdminSubHeader 
+      v-if="authStore.isAdmin" 
+      @open-create="openCreateModal"
+    />
+
+    
+
     <main class="flex-grow container mx-auto p-4 md:p-8">
       
       <div class="text-center mb-12">
         <h1 class="text-4xl font-bold font-serif mb-2">Colecția Exclusivă</h1>
         <p class="text-gray-500">Descoperă esențele care te definesc</p>
       </div>
-
-      <div v-if="loading" class="flex justify-center my-20">
+      <div v-if="productStore.loading" class="flex justify-center my-20">
         <span class="loading loading-dots loading-lg text-primary"></span>
       </div>
 
-      <div v-else-if="error" class="alert alert-error">
-        {{ error }}
+      <div v-else-if="productStore.error" class="alert alert-error">
+        {{ productStore.error }}
       </div>
 
       <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
         <ProductCard 
-          v-for="product in products" 
+          v-for="product in productStore.products" 
           :key="product.id" 
-          :product="product" 
+          :product="product"
+          @edit="openEditModal" 
+          @delete="handleDeleteProduct"
         />
       </div>
     </main>
 
     <MainFooter />
+
+    <ProductModal 
+      :isOpen="isModalOpen" 
+      :productToEdit="selectedProduct"
+      @close="isModalOpen = false"
+      @save="handleSaveProduct"
+    />
   </div>
 </template>

@@ -1,23 +1,20 @@
 <script setup>
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/stores/auth'
 
-const userAuthStore = useAuthStore();
+const userAuthStore = useAuthStore()
 defineProps({
   product: {
     type: Object,
     required: true,
   },
 })
+defineEmits(['edit', 'delete'])
 </script>
 
 <template>
   <div class="card w-full bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 group">
-    
     <figure class="px-4 pt-4 relative cursor-pointer">
-      <router-link 
-        :to="{ name: 'product-details', params: { id: product.id } }"
-        class="w-full"
-      >
+      <router-link :to="{ name: 'product-details', params: { id: product.id } }" class="w-full">
         <img
           :src="product.imageUrl"
           :alt="product.name"
@@ -38,7 +35,7 @@ defineProps({
         {{ product.category?.name || 'Parfum' }}
       </div>
 
-      <router-link 
+      <router-link
         :to="{ name: 'product-details', params: { id: product.id } }"
         class="hover:text-primary transition-colors"
       >
@@ -50,7 +47,6 @@ defineProps({
       <div class="text-2xl font-bold text-primary my-2">{{ product.price }} RON</div>
 
       <div class="card-actions grid grid-cols-2 gap-2 w-full mt-4">
-        
         <router-link
           :to="{ name: 'product-details', params: { id: product.id } }"
           class="btn btn-outline btn-sm"
@@ -58,20 +54,18 @@ defineProps({
           Detalii
         </router-link>
 
-        <button class="btn btn-primary btn-sm">
-          În coș
-        </button>
+        <button class="btn btn-primary btn-sm">În coș</button>
       </div>
 
+      <div class="text-xs text-gray-400 mt-2">Livrare din: {{ product.stock?.warehouse }}</div>
+      <div
+        v-if="userAuthStore.isAdmin"
+        class="flex gap-2 mt-4 w-full justify-center pt-2 border-t border-base-200"
+      >
+        <button @click="$emit('edit', product)" class="btn btn-warning btn-sm">Editează</button>
 
-      <div class="text-xs text-gray-400 mt-2">
-        Livrare din: {{ product.stock?.warehouse }}
+        <button @click="$emit('delete', product.id)" class="btn btn-error btn-sm">Șterge</button>
       </div>
-    <div v-if="userAuthStore.isAdmin" class="flex gap-2 mt-4">
-      <button class="btn btn-warning btn-sm">Editează</button>
-      <button class="btn btn-error btn-sm">Șterge</button>
-    </div>
-      
     </div>
   </div>
 </template>

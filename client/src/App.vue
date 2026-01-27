@@ -1,9 +1,11 @@
 <script setup>
-import { RouterView } from 'vue-router';
+import { RouterView } from 'vue-router'
+import ToastModal from './components/ToastModal.vue'
 </script>
 
 <template>
-<RouterView />
+  <ToastModal />
+  <RouterView />
 </template>
 
 <style scoped></style>

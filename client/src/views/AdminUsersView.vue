@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue';
 import { useAuthStore } from '../stores/auth';
 import APIService from '../services/APIService';
 import MainHeader from '@/components/MainHeader.vue';
-
+import AdminSubHeader from '@/components/AdminSubHeader.vue';
 const users = ref([]);
 const authStore = useAuthStore();
 
@@ -39,6 +39,10 @@ onMounted(() => {
 
 <template>
     <MainHeader />
+     <AdminSubHeader 
+      v-if="authStore.isAdmin" 
+      @open-create="openCreateModal"
+    />
   <div class="container mx-auto p-8">
     
     <div class="flex justify-between items-center mb-6">
