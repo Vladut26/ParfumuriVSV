@@ -5,9 +5,22 @@ export const useProductStore = defineStore('products', {
     state: () => ({
         products: [],
         loading: false,
-        error: null
+        error: null,
+        searchQuery: ''
     }),
 
+       getters: {
+        filteredProducts: (state) => {
+            if (!state.searchQuery) return state.products;
+            
+            const query = state.searchQuery.toLowerCase();
+            
+            return state.products.filter(product => 
+                product.name.toLowerCase().includes(query) || 
+                (product.brand && product.brand.toLowerCase().includes(query))
+            );
+        }
+    },
     actions: {
         async fetchProducts() {
             this.loading = true;

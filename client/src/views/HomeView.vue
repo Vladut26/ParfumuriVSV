@@ -29,12 +29,9 @@ const handleSaveProduct = async (productData) => {
   try {
     if (selectedProduct.value) {
       await productStore.updateProduct(selectedProduct.value.id, productData);
-      
       toastStore.addToast("Produsul a fost actualizat!", "success");
-      
     } else {
       await productStore.createProduct(productData);
-      
       toastStore.addToast("Produs creat cu succes!", "success");
     }
     isModalOpen.value = false;
@@ -51,7 +48,7 @@ const handleDeleteProduct = async (id) => {
     await productStore.deleteProduct(id);
     toastStore.addToast("Produs șters.", "warning");
   } catch (err) {
-    toastStore.addToast("Nu s-a putut șterge.", err);
+    toastStore.addToast("Nu s-a putut șterge." + err);
   }
 };
 
@@ -69,14 +66,13 @@ onMounted(() => {
       @open-create="openCreateModal"
     />
 
-    
-
     <main class="flex-grow container mx-auto p-4 md:p-8">
       
       <div class="text-center mb-12">
         <h1 class="text-4xl font-bold font-serif mb-2">Colecția Exclusivă</h1>
         <p class="text-gray-500">Descoperă esențele care te definesc</p>
       </div>
+
       <div v-if="productStore.loading" class="flex justify-center my-20">
         <span class="loading loading-dots loading-lg text-primary"></span>
       </div>
@@ -85,15 +81,37 @@ onMounted(() => {
         {{ productStore.error }}
       </div>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-        <ProductCard 
-          v-for="product in productStore.products" 
-          :key="product.id" 
-          :product="product"
-          @edit="openEditModal" 
-          @delete="handleDeleteProduct"
-        />
+      <div v-else>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          <ProductCard 
+            v-for="product in productStore.filteredProducts" 
+            :key="product.id" 
+            :product="product"
+            @edit="openEditModal" 
+            @delete="handleDeleteProduct"
+          />
+        </div>
+
+        <div 
+            v-if="productStore.filteredProducts.length === 0 && productStore.products.length > 0" 
+            class="text-center py-12"
+        >
+            <div class="text-6xl mb-4">🔍</div>
+            <h3 class="text-xl font-bold text-gray-700">Nu am găsit rezultate</h3>
+            <p class="text-gray-500">
+                Nu există produse care să conțină "{{ productStore.searchQuery }}"
+            </p>
+            <button 
+                @click="productStore.searchQuery = ''" 
+                class="btn btn-link text-primary mt-2"
+            >
+                Șterge filtrele
+            </button>
+        </div>
+
       </div>
+
     </main>
 
     <MainFooter />
