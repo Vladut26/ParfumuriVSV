@@ -2,11 +2,12 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
+dotenv.config();
+
 const productRoutes = require('./routes/productRoutes');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 8080;
